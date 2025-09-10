@@ -1,8 +1,7 @@
 package solitaire;
 
 import DeckOfCards.CartaInglesa;
-
-import java.util.ArrayList;
+import solitaireGUI.Pila;
 
 /**
  * Modela un mazo de cartas de solitario.
@@ -10,14 +9,19 @@ import java.util.ArrayList;
  * @version 2025
  */
 public class DrawPile {
-    private ArrayList<CartaInglesa> cartas;
+    private Pila<CartaInglesa> cartas;
     private int cuantasCartasSeEntregan = 3;
 
     public DrawPile() {
         DeckOfCards.Mazo mazo = new DeckOfCards.Mazo();
-        cartas = mazo.getCartas();
+        // Convertir el ArrayList a Pila
+        cartas = new Pila<>();
+        for (CartaInglesa carta : mazo.getCartas()) {
+            cartas.push(carta);
+        }
         setCuantasCartasSeEntregan(3);
     }
+
 
     /**
      * Establece cuantas cartas se sacan cada vez.
@@ -44,10 +48,10 @@ public class DrawPile {
      * @param cantidad de cartas que se quieren a retirar
      * @return cartas retiradas
      */
-    public ArrayList<CartaInglesa> getCartas(int cantidad) {
-        ArrayList<CartaInglesa> retiradas = new ArrayList<>();
+    public Pila<CartaInglesa> getCartas(int cantidad) {
+        Pila<CartaInglesa> retiradas = new Pila<>();
         for (int i = 0; i < cantidad; i++) {
-            retiradas.add(cartas.remove(0));
+            retiradas.push(cartas.pop());
         }
         return retiradas;
     }
@@ -58,14 +62,14 @@ public class DrawPile {
      * que se configuró inicialmente.
      * @return Cartas retiradas.
      */
-    public ArrayList<CartaInglesa> retirarCartas() {
-        ArrayList<CartaInglesa> retiradas = new ArrayList<>();
+    public Pila<CartaInglesa> retirarCartas() {
+        Pila<CartaInglesa> retiradas = new Pila<>();
         int maximoARetirar = cartas.size() < cuantasCartasSeEntregan ? cartas.size() : cuantasCartasSeEntregan;
 
         for (int i = 0; i < maximoARetirar; i++) {
             CartaInglesa retirada = cartas.remove(0);
             retirada.makeFaceUp();
-            retiradas.add(retirada);
+            retiradas.push(retirada);
         }
         return retiradas;
     }
@@ -80,8 +84,8 @@ public class DrawPile {
 
     public CartaInglesa verCarta() {
         CartaInglesa regresar = null;
-        if (!cartas.isEmpty()) {
-            regresar = cartas.getLast();
+        if (!cartas.pila_vacia()) {
+            regresar = cartas.peek();
         }
         return regresar;
     }
@@ -90,18 +94,46 @@ public class DrawPile {
      * para que no se vean las caras.
      * @param cartasAgregar cartas que se agregan
      */
-    public void recargar(ArrayList<CartaInglesa> cartasAgregar) {
-        cartas = cartasAgregar;
-        for (CartaInglesa aCarta : cartas) {
-            aCarta.makeFaceDown();
+    public void recargar(Pila<CartaInglesa> cartasAgregar) {
+        // Primero, invertir el orden de las cartas para que queden en el orden correcto
+        Pila<CartaInglesa> cartasInvertidas = new Pila<>();
+        Pila<CartaInglesa> temp = new Pila<>();
+
+        // Transferir a pila temporal (ya están invertidas por la naturaleza LIFO)
+        while (!cartasAgregar.pila_vacia()) {
+            temp.push(cartasAgregar.pop());
         }
+
+        // Transferir de vuelta para restaurar el orden original
+        while (!temp.pila_vacia()) {
+            CartaInglesa carta = temp.pop();
+            carta.makeFaceDown();
+            cartasInvertidas.push(carta);
+        }
+
+        cartas = cartasInvertidas;
     }
 
     @Override
     public String toString() {
-        if (cartas.isEmpty()) {
+        if (cartas.pila_vacia()) {
             return "-E-";
         }
         return "@";
+    }
+
+
+    public Pila<CartaInglesa> emptyPile() {
+        Pila<CartaInglesa> todasLasCartas = new Pila<>();
+        while (!cartas.pila_vacia()) {
+            todasLasCartas.push(cartas.pop());
+        }
+        return todasLasCartas;
+    }
+
+    public void addCartas(Pila<CartaInglesa> nuevasCartas) {
+        while (!nuevasCartas.pila_vacia()) {
+            cartas.push(nuevasCartas.pop());
+        }
     }
 }

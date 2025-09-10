@@ -8,7 +8,6 @@ import javafx.scene.control.TextField;
 import solitaire.SolitaireGame;
 import solitaire.TableauDeck;
 import java.lang.reflect.Field;
-import java.util.ArrayList;
 
 public class GameController {
     private SelectionManager selectionManager;
@@ -121,10 +120,9 @@ public class GameController {
                 cartasField.setAccessible(true);
 
                 @SuppressWarnings("unchecked")
-                java.util.ArrayList<CartaInglesa> drawCartas =
-                        (java.util.ArrayList<CartaInglesa>) cartasField.get(game.getDrawPile());
+                solitaireGUI.Pila<CartaInglesa> drawCartas =
+                        (solitaireGUI.Pila<CartaInglesa>) cartasField.get(game.getDrawPile());
 
-                //showMessage("Cartas en mazo: " + drawCartas.size(), false);
                 showMessage("", false);
 
             } else if (game.getWastePile().hayCartas()) {
@@ -237,10 +235,16 @@ public class GameController {
 
             if (cartaInicioBloque != null && dest.sePuedeAgregarCarta(cartaInicioBloque)) {
                 // Mover el bloque completo de cartas
-                ArrayList<CartaInglesa> cartasMovidas = source.removeStartingAt(valorRequerido);
-                if (dest.agregarBloqueDeCartas(cartasMovidas)) {
+                Pila<CartaInglesa> cartasMovidas = source.removeStartingAt(valorRequerido);
 
-                    // CORRECCIÓN: Voltear la nueva carta superior en el tableau de origen
+                // DEBUG: Mostrar qué cartas se están moviendo
+                System.out.println("Cartas a mover: " + cartasMovidas);
+                System.out.println("Destino antes: " + dest.getCards());
+
+                if (dest.agregarBloqueDeCartas(cartasMovidas)) {
+                    System.out.println("Movimiento exitoso!");
+
+                    // Voltear la nueva carta superior en el tableau de origen
                     if (!source.isEmpty()) {
                         CartaInglesa nuevaCartaSuperior = source.getUltimaCarta();
                         if (nuevaCartaSuperior != null && !nuevaCartaSuperior.isFaceup()) {
@@ -251,8 +255,13 @@ public class GameController {
                     showMessage("Bloque movido de Tableau " + sourceTableau + " a Tableau " + destTableau, false);
                     view.updateView();
                 } else {
-                    // Revertir el movimiento si falla
-                    source.getCards().addAll(cartasMovidas);
+                    System.out.println("Falló agregarBloqueDeCartas, revirtiendo...");
+
+                    // CORRECCIÓN: Usar push() en lugar de addAll()
+                    while (!cartasMovidas.pila_vacia()) {
+                        source.getCards().push(cartasMovidas.pop());
+                    }
+
                     showMessage("No se pudo completar el movimiento", true);
                 }
             } else {
@@ -261,6 +270,7 @@ public class GameController {
 
         } catch (Exception e) {
             showMessage("Error al mover entre tableaus: " + e.getMessage(), true);
+            e.printStackTrace(); // Para ver el error completo
         }
     }
 
@@ -280,8 +290,7 @@ public class GameController {
                 return carta.getValor() == 13; // Solo Reyes en tableaus vacíos
             } else {
                 CartaInglesa ultimaDestino = destino.getUltimaCarta();
-
-                // CORRECCIÓN: Usar el método sePuedeAgregarCarta() de TableauDeck
+                // Usar el método sePuedeAgregarCarta() de TableauDeck
                 // que ya tiene la lógica correcta implementada
                 return destino.sePuedeAgregarCarta(carta);
             }
@@ -296,13 +305,13 @@ public class GameController {
             cartasField.setAccessible(true);
 
             @SuppressWarnings("unchecked")
-            ArrayList<CartaInglesa> cartas = (ArrayList<CartaInglesa>) cartasField.get(tableau);
+            Pila<CartaInglesa> cartas = (Pila<CartaInglesa>) cartasField.get(tableau);
 
-            if (!cartas.isEmpty()) {
-                cartas.remove(cartas.size() - 1);
+            if (!cartas.pila_vacia()) {
+                cartas.pop();
 
                 // Voltear la nueva última carta si existe
-                if (!cartas.isEmpty()) {
+                if (!cartas.pila_vacia()) {
                     CartaInglesa nuevaUltima = cartas.get(cartas.size() - 1);
                     if (!nuevaUltima.isFaceup()) {
                         nuevaUltima.makeFaceUp();

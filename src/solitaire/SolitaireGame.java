@@ -2,8 +2,8 @@ package solitaire;
 
 import DeckOfCards.CartaInglesa;
 import DeckOfCards.Palo;
+import solitaireGUI.Pila;
 
-import java.util.ArrayList;
 /**
  * Juego de solitario.
  *
@@ -11,8 +11,8 @@ import java.util.ArrayList;
  * @version (2025-2)
  */
 public class SolitaireGame {
-    ArrayList<TableauDeck> tableau = new ArrayList<>();
-    ArrayList<FoundationDeck> foundation = new ArrayList<>();
+    Pila<TableauDeck> tableau = new Pila<>();
+    Pila<FoundationDeck> foundation = new Pila<>();
     FoundationDeck lastFoundationUpdated;
     DrawPile drawPile;
     WastePile wastePile;
@@ -29,7 +29,7 @@ public class SolitaireGame {
      * Move cards from Waste pile to Draw Pile.
      */
     public void reloadDrawPile() {
-        ArrayList<CartaInglesa> cards = wastePile.emptyPile();
+        Pila<CartaInglesa> cards = wastePile.emptyPile();
         drawPile.recargar(cards);
     }
 
@@ -37,7 +37,7 @@ public class SolitaireGame {
      * Move cards from Draw pile to Waste Pile.
      */
     public void drawCards() {
-        ArrayList<CartaInglesa> cards = drawPile.retirarCartas();
+        Pila<CartaInglesa> cards = drawPile.retirarCartas();
         wastePile.addCartas(cards);
     }
 
@@ -49,10 +49,20 @@ public class SolitaireGame {
      */
     public boolean moveWasteToTableau(int tableauDestino) {
         boolean movimientoRealizado = false;
+
+        if (!wastePile.hayCartas()) {  // o wastePile.cartas.pila_vacia()
+            return false;
+        }
+
         TableauDeck destino = tableau.get(tableauDestino - 1);
-        if (moveWasteToTableau(destino)) {
+        CartaInglesa carta = wastePile.verCarta();
+
+        if (destino.sePuedeAgregarCarta(carta)) {
+            CartaInglesa cartaMovida = wastePile.getCarta();
+            destino.agregarCarta(cartaMovida);
             movimientoRealizado = true;
         }
+
         return movimientoRealizado;
     }
 
@@ -83,7 +93,7 @@ public class SolitaireGame {
             // ver que carta es la del inicio del bloque
             CartaInglesa cartaInicialDePrueba = fuente.viewCardStartingAt(valorQueDebeTenerLaCartaInicialDeLaFuente);
             if (cartaInicialDePrueba != null && destino.sePuedeAgregarCarta(cartaInicialDePrueba)) {
-                ArrayList<CartaInglesa> cartas = fuente.removeStartingAt(valorQueDebeTenerLaCartaInicialDeLaFuente);
+                Pila<CartaInglesa> cartas = fuente.removeStartingAt(valorQueDebeTenerLaCartaInicialDeLaFuente);
                 if (destino.agregarBloqueDeCartas(cartas)) {
                     if (!fuente.isEmpty()) {
                         // Voltear la carta que se destapa en el Tableau
@@ -94,8 +104,6 @@ public class SolitaireGame {
             }
 
         }
-
-
         return movimientoRealizado;
     }
 
@@ -203,7 +211,7 @@ public class SolitaireGame {
 
     private void createFoundations() {
         for (Palo palo : Palo.values()) {
-            foundation.add(new FoundationDeck(palo));
+            foundation.push(new FoundationDeck(palo));
         }
     }
 
@@ -211,7 +219,7 @@ public class SolitaireGame {
         for (int i = 0; i < 7; i++) {
             TableauDeck tableauDeck = new TableauDeck();
             tableauDeck.inicializar(drawPile.getCartas(i + 1));
-            tableau.add(tableauDeck);
+            tableau.push(tableauDeck);
         }
     }
 
@@ -219,7 +227,7 @@ public class SolitaireGame {
         return drawPile;
     }
 
-    public ArrayList<TableauDeck> getTableau() {
+    public Pila<TableauDeck> getTableau() {
         return tableau;
     }
 
@@ -256,6 +264,4 @@ public class SolitaireGame {
         str.append(drawPile);
         return str.toString();
     }
-
-
 }

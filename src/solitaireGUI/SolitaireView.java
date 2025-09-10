@@ -59,7 +59,6 @@ public class SolitaireView extends BorderPane {
         VBox controlPanel = new VBox(10);
         controlPanel.setPadding(new Insets(10));
         controlPanel.setPrefWidth(400);
-        //controlPanel.setStyle("-fx-background-color: #2f913c; -fx-border-color: #ccc;");
         controlPanel.setStyle("-fx-background-color: #2f913c");
 
         Label title = new Label("SOLITARIO - MENÚ DE JUEGO");
@@ -382,18 +381,18 @@ public class SolitaireView extends BorderPane {
         return gamePanel;
     }
 
-    private java.util.ArrayList<solitaire.FoundationDeck> getFoundationThroughReflection() {
+    private solitaireGUI.Pila<solitaire.FoundationDeck> getFoundationThroughReflection() {
         try {
             java.lang.reflect.Field foundationField = solitaire.SolitaireGame.class.getDeclaredField("foundation");
             foundationField.setAccessible(true);
             @SuppressWarnings("unchecked")
-            java.util.ArrayList<solitaire.FoundationDeck> foundations =
-                    (java.util.ArrayList<solitaire.FoundationDeck>) foundationField.get(game);
+            solitaireGUI.Pila<solitaire.FoundationDeck> foundations =
+                    (solitaireGUI.Pila<solitaire.FoundationDeck>) foundationField.get(game);
             return foundations;
         } catch (Exception e) {
-            java.util.ArrayList<solitaire.FoundationDeck> fallbackFoundations = new java.util.ArrayList<>();
+            solitaireGUI.Pila<solitaire.FoundationDeck> fallbackFoundations = new solitaireGUI.Pila<>();
             for (DeckOfCards.Palo palo : DeckOfCards.Palo.values()) {
-                fallbackFoundations.add(new solitaire.FoundationDeck(palo));
+                fallbackFoundations.push(new solitaire.FoundationDeck(palo));
             }
             return fallbackFoundations;
         }

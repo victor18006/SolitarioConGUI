@@ -1,8 +1,8 @@
 package solitaire;
 
 import DeckOfCards.CartaInglesa;
+import solitaireGUI.Pila;
 
-import java.util.ArrayList;
 /**
  * Modela el montículo donde se colocan las cartas
  * que se extraen de Draw pile.
@@ -11,21 +11,21 @@ import java.util.ArrayList;
  * @version (2025-2)
  */
 public class WastePile {
-    private ArrayList<CartaInglesa> cartas;
+    private Pila<CartaInglesa> cartas;
 
     public WastePile() {
-        cartas = new ArrayList<>();
+        cartas = new Pila<>();
     }
 
-    public void addCartas(ArrayList<CartaInglesa> nuevas) {
+    public void addCartas(Pila<CartaInglesa> nuevas) {
         cartas.addAll(nuevas);
     }
 
-    public ArrayList<CartaInglesa> emptyPile() {
-        ArrayList<CartaInglesa> pile = new ArrayList<>();
-        if (!cartas.isEmpty()) {
+    public Pila<CartaInglesa> emptyPile() {
+        Pila<CartaInglesa> pile = new Pila<>();
+        if (!cartas.pila_vacia()) {
             pile.addAll(cartas);
-            cartas = new ArrayList<>();
+            cartas = new Pila<>();
         }
         return pile;
     }
@@ -36,15 +36,15 @@ public class WastePile {
      */
     public CartaInglesa verCarta() {
         CartaInglesa regresar = null;
-        if (!cartas.isEmpty()) {
-            regresar = cartas.getLast();
+        if (!cartas.pila_vacia()) {
+            regresar = cartas.peek();
         }
         return regresar;
     }
     public CartaInglesa getCarta() {
         CartaInglesa regresar = null;
-        if (!cartas.isEmpty()) {
-            regresar = cartas.removeLast();
+        if (!cartas.pila_vacia()) {
+            regresar = cartas.pop();
         }
         return regresar;
     }
@@ -52,10 +52,10 @@ public class WastePile {
     @Override
     public String toString() {
         StringBuilder stb = new StringBuilder();
-        if (cartas.isEmpty()) {
+        if (cartas.pila_vacia()) {
             stb.append("---");
         } else {
-            CartaInglesa regresar = cartas.getLast();
+            CartaInglesa regresar = cartas.peek();
             regresar.makeFaceUp();
             stb.append(regresar.toString());
         }
@@ -63,6 +63,6 @@ public class WastePile {
     }
 
     public boolean hayCartas() {
-        return !cartas.isEmpty();
+        return !cartas.pila_vacia();
     }
 }
