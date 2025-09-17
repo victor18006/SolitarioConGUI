@@ -16,6 +16,8 @@ public class SolitaireGame {
     FoundationDeck lastFoundationUpdated;
     DrawPile drawPile;
     WastePile wastePile;
+    private int lastFoundationIndex = -1;
+    private int numberGC;
 
     public SolitaireGame() {
         drawPile = new DrawPile();
@@ -23,6 +25,7 @@ public class SolitaireGame {
         createTableaux();
         createFoundations();
         wastePile.addCartas(drawPile.retirarCartas());
+        numberGC = 0;
     }
 
     /**
@@ -114,7 +117,7 @@ public class SolitaireGame {
      * @param numero de tableau donde se moverá la carta (1-7)
      * @return true si se pudo move la carta, false si no
      */
-    public boolean moveTableauToFoundation(int numero) {
+    /*public boolean moveTableauToFoundation(int numero) {
         boolean movimientoRealizado = false;
 
         TableauDeck fuente = tableau.get(numero - 1);
@@ -126,6 +129,17 @@ public class SolitaireGame {
             fuente.agregarCarta(carta);
         }
         return movimientoRealizado;
+    }*/
+    public boolean moveTableauToFoundation(int numero) {
+        TableauDeck fuente = tableau.get(numero - 1);
+        CartaInglesa carta = fuente.verUltimaCarta();
+
+        if (carta != null && moveCartaToFoundation(carta)) {
+            fuente.removerUltimaCarta();
+            numberGC = fuente.getNumberUpDown();
+            return true;
+        }
+        return false;
     }
 
     /**
@@ -184,6 +198,8 @@ public class SolitaireGame {
         int cualFoundation = carta.getPalo().ordinal();
         FoundationDeck destino = foundation.get(cualFoundation);
         lastFoundationUpdated = destino;
+        lastFoundationIndex = cualFoundation;  // Guarda el índice aquí
+        System.out.println("fkhdsghfdsjkfjds " + lastFoundationIndex);
         return destino.agregarCarta(carta);
     }
 
@@ -263,5 +279,17 @@ public class SolitaireGame {
         str.append("\nDraw\n");
         str.append(drawPile);
         return str.toString();
+    }
+
+    public int getLastFoundationIndex() {
+        return lastFoundationIndex;
+    }
+
+    public int getNumberGC() {
+        return numberGC;
+    }
+
+    public FoundationDeck getFoundation(int index) {
+        return foundation.get(index);
     }
 }

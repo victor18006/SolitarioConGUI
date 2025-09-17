@@ -102,4 +102,8 @@ public class FoundationDeck {
         }
         return ultimaCarta;
     }
+
+    public CartaInglesa getUltimaCartaFoundationUndo(){
+        return removerUltimaCarta();
+    }
 }

@@ -65,4 +65,8 @@ public class WastePile {
     public boolean hayCartas() {
         return !cartas.pila_vacia();
     }
+
+    public int sizeCartas() {
+        return cartas.size();
+    }
 }

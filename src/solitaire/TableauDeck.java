@@ -12,6 +12,8 @@ import solitaireGUI.Pila;
  */
 public class TableauDeck {
     Pila<CartaInglesa> cartas = new Pila<>();
+    private int numberUpDown;
+    private int startIndexUndo;
 
     /**
      * Carga las cartas iniciales y voltea la última.
@@ -23,6 +25,8 @@ public class TableauDeck {
         // voltear la última carta recibida
         CartaInglesa ultima = cartas.peek();
         ultima.makeFaceUp();
+        numberUpDown = 0;
+        startIndexUndo = 0;
     }
 
     /**
@@ -43,6 +47,7 @@ public class TableauDeck {
                 break;
             }
         }
+        startIndexUndo = cartas.size()-startIndex;
 
         if (startIndex == -1) {
             throw new RuntimeException("No se encontró carta con valor " + value);
@@ -113,13 +118,37 @@ public class TableauDeck {
      *
      * @return la carta que removió, null si estaba vacio
      */
-    CartaInglesa removerUltimaCarta() {
+    /*CartaInglesa removerUltimaCarta() {
         CartaInglesa ultimaCarta = null;
         if (!cartas.pila_vacia()) {
             ultimaCarta = cartas.pop();
             if (!cartas.pila_vacia()) {
                 // voltea la siguiente carta del tableau
                 cartas.peek().makeFaceUp();
+                numberUpDown = 1;
+            }else{
+                numberUpDown = 2;
+            }
+        }
+        return ultimaCarta;
+    }*/
+    CartaInglesa removerUltimaCarta() {
+        CartaInglesa ultimaCarta = null;
+        if (!cartas.pila_vacia()) {
+            ultimaCarta = cartas.pop();
+            if (!cartas.pila_vacia()) {
+                CartaInglesa nuevaUltima = cartas.peek();
+                // SOLO voltear si está boca abajo
+                if (!nuevaUltima.isFaceup()) {
+                    nuevaUltima.makeFaceUp();
+                    numberUpDown = 1;  // Sí se volteó
+                    System.out.println("CARTA 1 UP 2 DOWN  " + numberUpDown);
+                } else {
+                    numberUpDown = 2;  // No se volteó (ya estaba boca arriba)
+                    System.out.println("CARTA 1 UP 2 DOWN  " + numberUpDown);
+                }
+            } else {
+                numberUpDown = 2;  // Tableau quedó vacío
             }
         }
         return ultimaCarta;
@@ -223,5 +252,32 @@ public class TableauDeck {
 
     public Pila<CartaInglesa> getCards() {
         return cartas;
+    }
+
+    public CartaInglesa getUltimaCartaUndo(){
+        return removerUltimaCarta();
+    }
+
+    public int sizeCartas() {
+        return cartas.size();
+    }
+
+    public boolean agregarCartaUndo(CartaInglesa carta) {
+        // Sin validaciones, simplemente agrega la carta
+        carta.makeFaceUp();
+        cartas.push(carta);
+        return true;
+    }
+
+    public int getNumberUpDown(){
+        return numberUpDown;
+    }
+
+    public CartaInglesa getVerUltimaCartaUndo() {
+        return verUltimaCarta();
+    }
+
+    public int getStartIndexUndo() {
+        return startIndexUndo;
     }
 }

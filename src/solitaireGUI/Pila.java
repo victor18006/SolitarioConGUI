@@ -8,7 +8,7 @@ public class Pila<T> implements Iterable<T>{
 
     public Pila(){
         this.tope=-1;
-        this.pila=(T[]) new Object[200];
+        this.pila=(T[]) new Object[5000];
     }
 
     public Pila(int max){

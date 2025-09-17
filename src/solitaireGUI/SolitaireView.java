@@ -1,6 +1,7 @@
 package solitaireGUI;
 
 import DeckOfCards.CartaInglesa;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -86,6 +87,7 @@ public class SolitaireView extends BorderPane {
                         "D) Move Tableau to Foundation\n" +
                         "E) Move Tableau to Tableau\n" +
                         "F) Move Waste Pile to Tableau\n" +
+                        "U) Undo - Deshacer último movimiento\n" +
                         "Q) Salir\n\n" +
                         "Que operación quieres hacer?"
         );
@@ -95,7 +97,7 @@ public class SolitaireView extends BorderPane {
 
         HBox inputBox = new HBox(5);
         commandInput = new TextField();
-        commandInput.setPromptText("Escribe A, B, C, D, E, F o Q");
+        commandInput.setPromptText("Escribe A, B, C, D, E, F, U o Q");
         commandInput.setStyle("-fx-font-size: 14px;");
 
         commandInput.setOnAction(e -> handleUserInput());
@@ -111,6 +113,9 @@ public class SolitaireView extends BorderPane {
         extraLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: #34495e;");
 
         HBox extraButtons = new HBox(5);
+        /*Button undoBtn = new Button("Undo");
+        undoBtn.setStyle("-fx-background-color: #9b59b6; -fx-text-fill: white;");
+        undoBtn.setOnAction(e -> controller.handleUndo());*/
         //Button autoBtn = new Button("Auto-Move");
         //autoBtn.setStyle("-fx-background-color: #f39c12; -fx-text-fill: white;");
         //autoBtn.setOnAction(e -> controller.handleAutoMove());*/
@@ -184,6 +189,24 @@ public class SolitaireView extends BorderPane {
         drawButton.setStyle("-fx-background-color: #f39c12; -fx-text-fill: white; -fx-font-size: 10px; -fx-pref-width: 70px; -fx-pref-height: 40px;");
         drawButton.setOnAction(e -> controller.handleDrawCard());*/
 
+        /*Button undoButton = new Button("Undo");
+        undoButton.setStyle("-fx-background-color: #2AD5E8; -fx-text-fill: white; -fx-font-size: 10px; -fx-pref-width: 60px; -fx-pref-height: 40px;");
+        undoButton.setOnAction(e -> {
+            System.out.println("Número unDo que se hizo: " + controller.undoStack.peek() + " Size: " + controller.undoStack.size());
+            undoButton.setDisable(true);
+            controller.handleUndo();
+            System.out.println("Número unDo: " + controller.undoStack.peek() + " Size: " + controller.undoStack.size());
+            // Rehabilitar después de un breve delay (100ms)
+            /*new Thread(() -> {
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                }
+                Platform.runLater(() -> undoButton.setDisable(false));
+            }).start();*/
+        /*});*/
+
         Button reloadButton = new Button("Voltear Mazo");
         reloadButton.setStyle("-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-size: 10px; -fx-pref-width: 100px; -fx-pref-height: 40px;");
         reloadButton.setOnAction(e -> controller.handleReloadDrawPile());
@@ -218,9 +241,6 @@ public class SolitaireView extends BorderPane {
             foundationBtn.setOnAction(e -> {
                 FoundationDeck foundationDeck = getFoundationThroughReflection().get(foundationIndex);
                 if (!foundationDeck.estaVacio()) {
-                    /*CartaInglesa foundationCard = foundationDeck.getUltimaCarta();
-                    controller.seleccionarCarta(foundationCard, "Foundation " + (foundationIndex + 1));
-                    selectedFoundationSource = foundationIndex;*/
                     CardView selectedCard = controller.getSelectionManager().getSelectedCard();
                     if (selectedCard != null) {
                         controller.tryMoveCard(selectedCard.getCarta(), PileType.FOUNDATION, foundationIndex);
@@ -244,7 +264,20 @@ public class SolitaireView extends BorderPane {
             });
             foundationButtons.getChildren().add(foundationBtn);
         }
-        foundationBox.getChildren().addAll(new Label("FOUNDATIONS"), foundationButtons);
+
+// Agregar botón Undo en la sección de Foundations
+        Button undoButton = new Button("Undo");
+        undoButton.setStyle("-fx-background-color: #2AD5E8; -fx-text-fill: white; -fx-font-size: 12px; -fx-pref-width: 60px; -fx-pref-height: 35px;");
+        undoButton.setOnAction(e -> {
+            System.out.println("Número unDo que se hizo: " + controller.undoStack.peek() + " Size: " + controller.undoStack.size());
+            undoButton.setDisable(true);
+            controller.handleUndo();
+            System.out.println("Número unDo: " + controller.undoStack.peek() + " Size: " + controller.undoStack.size());
+        });
+
+        foundationButtons.getChildren().add(undoButton);
+
+        foundationBox.getChildren().addAll(new Label("FOUNDATIONS & UNDO"), foundationButtons);
 
         topButtonsContainer.getChildren().addAll(drawWasteBox, foundationBox);
 
@@ -304,6 +337,7 @@ public class SolitaireView extends BorderPane {
             tableauBtn.setOnAction(e -> {
                 CardView selectedCard = controller.getSelectionManager().getSelectedCard();
                 if (selectedCard != null && controller.isCardInWaste(selectedCard.getCarta())) {
+                    //System.out.println("TALVEZ");
                     controller.handleWasteToTableau(tableauIndex + 1);
                     controller.getSelectionManager().clearSelection();
                     selectedTableauSource = null;
@@ -320,6 +354,8 @@ public class SolitaireView extends BorderPane {
                             controller.seleccionarCarta(topCard, "Tableau " + (tableauIndex + 1));
                             selectedTableauSource = tableauIndex;
                             selectedFoundationSource = null;
+                            //System.out.println("TALVEZDSDS45 " + topCard + "" + tableauIndex);
+
                             //controller.showMessage("Tableau " + (tableauIndex + 1) + " seleccionado como origen. Ahora elige destino.", false);
                         }
                     } else {
@@ -400,5 +436,9 @@ public class SolitaireView extends BorderPane {
 
     public GameController getController() {
         return controller;
+    }
+
+    public Integer getSelectedTableauSource() {
+        return selectedTableauSource;
     }
 }
